@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AniCatalogue — Powered by Anime-Sama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════ VARIABLES ═══════════════ */
+:root {
+  --bg:       #080810;
+  --bg2:      #0e0e1a;
+  --card:     #12121e;
+  --card2:    #18182a;
+  --border:   rgba(255,255,255,.07);
+  --border2:  rgba(255,255,255,.12);
+  --accent:   #7c5cfc;
+  --accent2:  #c084fc;
+  --red:      #f43f5e;
+  --gold:     #fbbf24;
+  --green:    #34d399;
+  --text:     #e2e2f0;
+  --muted:    #6b6b85;
+  --faint:    #2a2a3e;
+  --r:        10px;
+  --r2:       16px;
+  --font:     'Inter', sans-serif;
+  --display:  'Syne', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ═══════════════ SCROLLBAR ═══════════════ */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--faint);border-radius:3px}
+
+/* ═══════════════ HEADER ═══════════════ */
+#header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(8,8,16,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;
+  height:64px;
+  display:flex;align-items:center;gap:20px;
+}
+.logo{
+  font-family:var(--display);
+  font-size:22px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  white-space:nowrap;flex-shrink:0;
+  letter-spacing:-.5px;
+}
+.logo span{font-weight:400;opacity:.6;font-size:13px;display:block;-webkit-text-fill-color:var(--muted)}
+#searchbar{
+  flex:1;position:relative;
+  max-width:520px;
+}
+#searchbar input{
+  width:100%;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  padding:9px 16px 9px 40px;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+#searchbar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,92,252,.15)}
+#searchbar input::placeholder{color:var(--muted)}
+#searchbar::before{
+  content:'⌕';
+  position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  color:var(--muted);font-size:17px;pointer-events:none;
+}
+#header-stats{
+  font-size:12px;color:var(--muted);
+  white-space:nowrap;margin-left:auto;flex-shrink:0;
+}
+#header-stats strong{color:var(--accent2)}
+
+/* ═══════════════ SIDEBAR ═══════════════ */
+#sidebar{
+  position:fixed;top:64px;left:0;bottom:0;
+  width:240px;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+  padding:20px 0;
+  z-index:50;
+}
+#sidebar::-webkit-scrollbar{width:4px}
+.sidebar-section{padding:0 16px 20px}
+.sidebar-label{
+  font-size:10px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:8px;padding:0 4px;
+}
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:7px;
+  font-size:13px;color:var(--muted);
+  cursor:pointer;transition:all .15s;
+  border:none;background:none;text-align:left;width:100%;
+}
+.filter-btn:hover{background:var(--faint);color:var(--text)}
+.filter-btn.active{background:rgba(124,92,252,.15);color:var(--accent2);font-weight:500}
+.filter-btn .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.filter-count{margin-left:auto;font-size:11px;opacity:.5;font-weight:400}
+.sidebar-select{
+  width:100%;padding:8px 10px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:7px;color:var(--text);font-family:var(--font);font-size:13px;
+  outline:none;cursor:pointer;
+}
+.sidebar-select option{background:#1a1a2e}
+.sort-row{display:flex;gap:6px}
+.sort-chip{
+  flex:1;padding:7px 0;border-radius:7px;
+  font-size:12px;font-weight:500;
+  border:1px solid var(--border);
+  background:var(--card);color:var(--muted);
+  cursor:pointer;text-align:center;transition:all .15s;
+}
+.sort-chip:hover{border-color:var(--border2);color:var(--text)}
+.sort-chip.active{border-color:var(--accent);color:var(--accent);background:rgba(124,92,252,.1)}
+.divider{height:1px;background:var(--border);margin:4px 16px 16px}
+
+/* ═══════════════ MAIN ═══════════════ */
+#main{
+  margin-left:240px;
+  padding:84px 28px 60px;
+  min-height:100vh;
+}
+
+/* ═══════════════ HERO STATS ═══════════════ */
+#hero{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;margin-bottom:28px;
+}
+.stat-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  padding:16px 18px;
+}
+.stat-value{
+  font-family:var(--display);
+  font-size:28px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;
+}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.5px;text-transform:uppercase}
+
+/* ═══════════════ TOOLBAR ═══════════════ */
+#toolbar{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:20px;flex-wrap:wrap;
+}
+#result-info{font-size:13px;color:var(--muted)}
+#result-info strong{color:var(--text)}
+.view-toggle{display:flex;gap:4px;margin-left:auto}
+.view-btn{
+  width:34px;height:34px;border-radius:7px;
+  border:1px solid var(--border);
+  background:var(--card);color:var(--muted);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:16px;transition:all .15s;
+}
+.view-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(124,92,252,.1)}
+
+/* ═══════════════ GRILLE ═══════════════ */
+#grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(185px,1fr));
+  gap:16px;
+}
+#grid.list-view{
+  grid-template-columns:1fr;
+  gap:8px;
+}
+
+/* ═══════════════ CARTE ANIME ═══════════════ */
+.anime-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+  animation:fadeUp .35s ease both;
+  position:relative;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.anime-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 16px 48px rgba(0,0,0,.5),0 0 0 1px rgba(124,92,252,.3);
+  border-color:rgba(124,92,252,.3);
+}
+
+/* Poster */
+.card-poster{
+  position:relative;
+  aspect-ratio:2/3;
+  overflow:hidden;
+  background:var(--bg2);
+  flex-shrink:0;
+}
+.card-poster img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .4s ease;
+  display:block;
+}
+.anime-card:hover .card-poster img{transform:scale(1.06)}
+.poster-placeholder{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:40px;
+  color:rgba(255,255,255,.05);
+  background:linear-gradient(135deg,#12121e,#1a1a2e);
+}
+.card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,8,16,.9) 0%,transparent 60%);
+  opacity:0;transition:opacity .25s;
+}
+.anime-card:hover .card-overlay{opacity:1}
+
+/* Badges sur le poster */
+.card-badges{
+  position:absolute;top:8px;left:8px;
+  display:flex;flex-wrap:wrap;gap:3px;
+}
+.badge{
+  font-size:9px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;padding:2px 6px;border-radius:4px;
+}
+.badge-vf   {background:#3b82f6;color:#fff}
+.badge-vost {background:#8b5cf6;color:#fff}
+.badge-vast {background:#06b6d4;color:#fff}
+.badge-film {background:#f59e0b;color:#000}
+.badge-scan {background:#10b981;color:#fff}
+
+/* Note sur le poster */
+.card-rating{
+  position:absolute;bottom:8px;right:8px;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(6px);
+  border-radius:6px;padding:3px 7px;
+  font-size:12px;font-weight:700;color:var(--gold);
+  display:flex;align-items:center;gap:3px;
+}
+
+/* Corps de la carte */
+.card-body{padding:12px 13px 13px}
+.card-title{
+  font-weight:600;font-size:13px;line-height:1.35;
+  margin-bottom:6px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card-genres{
+  display:flex;flex-wrap:wrap;gap:3px;margin-bottom:7px;
+}
+.genre-pill{
+  font-size:10px;padding:2px 7px;border-radius:100px;
+  background:rgba(124,92,252,.12);color:var(--accent2);
+  border:1px solid rgba(124,92,252,.2);
+}
+.card-meta{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;color:var(--muted);
+}
+.card-meta span{display:flex;align-items:center;gap:3px}
+
+/* Vue liste */
+#grid.list-view .anime-card{
+  display:flex;flex-direction:row;
+}
+#grid.list-view .card-poster{
+  width:70px;min-width:70px;aspect-ratio:auto;height:100%;min-height:90px;
+}
+#grid.list-view .card-body{
+  flex:1;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;
+}
+#grid.list-view .card-title{font-size:14px;-webkit-line-clamp:1}
+
+/* ═══════════════ ÉTAT VIDE / CHARGEMENT ═══════════════ */
+#state{
+  grid-column:1/-1;
+  text-align:center;padding:80px 20px;color:var(--muted);
+}
+.spinner{
+  width:40px;height:40px;margin:0 auto 16px;
+  border:3px solid var(--border);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-icon{font-size:48px;margin-bottom:12px}
+
+/* ═══════════════ MODAL ═══════════════ */
+#overlay{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.8);backdrop-filter:blur(12px);
+  align-items:center;justify-content:center;padding:20px;
+}
+#overlay.open{display:flex}
+#modal{
+  background:var(--card2);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  max-width:860px;width:100%;
+  max-height:90vh;overflow-y:auto;
+  position:relative;
+  animation:modalIn .3s cubic-bezier(.22,1,.36,1);
+}
+@keyframes modalIn{
+  from{opacity:0;transform:scale(.94) translateY(20px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+#modal::-webkit-scrollbar{width:5px}
+#modal::-webkit-scrollbar-thumb{background:var(--faint)}
+
+.modal-close{
+  position:absolute;top:16px;right:16px;z-index:10;
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--border);
+  color:var(--muted);font-size:18px;cursor:pointer;
+  transition:all .2s;line-height:1;
+}
+.modal-close:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+.modal-top{
+  display:grid;grid-template-columns:160px 1fr;gap:24px;
+  padding:28px;
+  border-bottom:1px solid var(--border);
+}
+.modal-poster{
+  border-radius:12px;overflow:hidden;
+  aspect-ratio:2/3;background:var(--bg2);
+}
+.modal-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.modal-info{padding-top:4px}
+.modal-title{
+  font-family:var(--display);font-size:26px;font-weight:800;
+  line-height:1.1;margin-bottom:6px;
+}
+.modal-alt{font-size:13px;color:var(--muted);margin-bottom:14px;font-style:italic}
+.modal-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.modal-stats{
+  display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;
+}
+.mstat{display:flex;flex-direction:column;gap:2px}
+.mstat-val{font-size:18px;font-weight:700;color:var(--text)}
+.mstat-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.modal-link{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;color:var(--accent2);text-decoration:none;
+  padding:8px 14px;border:1px solid rgba(196,132,252,.3);
+  border-radius:8px;transition:all .2s;background:rgba(196,132,252,.07);
+}
+.modal-link:hover{background:rgba(196,132,252,.15);border-color:var(--accent2)}
+
+.modal-body{padding:24px 28px}
+.m-section{margin-bottom:24px}
+.m-section h3{
+  font-family:var(--display);font-size:12px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent);margin-bottom:12px;
+}
+.m-synopsis{font-size:14px;color:#b0b0cc;line-height:1.8}
+.m-genres{display:flex;flex-wrap:wrap;gap:6px}
+.m-genre{
+  font-size:13px;padding:5px 14px;border-radius:100px;
+  background:rgba(124,92,252,.1);color:var(--accent2);
+  border:1px solid rgba(124,92,252,.25);
+}
+.saisons-grid{display:flex;flex-direction:column;gap:6px}
+.saison-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:var(--card);
+  border-radius:9px;border:1px solid var(--border);
+  font-size:13px;text-decoration:none;color:var(--text);
+  transition:all .2s;
+}
+.saison-row:hover{border-color:rgba(124,92,252,.4);color:var(--accent2)}
+.saison-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.saison-langs{margin-left:auto;display:flex;gap:4px}
+.sims-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;
+}
+.sim-item{
+  text-align:center;cursor:pointer;
+  padding:8px 4px;border-radius:9px;
+  background:var(--card);border:1px solid var(--border);
+  transition:all .2s;
+}
+.sim-item:hover{border-color:rgba(124,92,252,.4)}
+.sim-img{
+  width:100%;aspect-ratio:2/3;object-fit:cover;
+  border-radius:6px;margin-bottom:5px;
+  background:var(--bg2);display:block;
+}
+.sim-title{font-size:10px;color:var(--muted);line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ═══════════════ TOAST ═══════════════ */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:10px;padding:12px 18px;font-size:13px;
+  transform:translateY(80px);opacity:0;
+  transition:all .3s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+}
+#toast.show{transform:translateY(0);opacity:1}
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media(max-width:768px){
+  #sidebar{display:none}
+  #main{margin-left:0;padding:80px 14px 40px}
+  #header{padding:0 16px}
+  .modal-top{grid-template-columns:110px 1fr;gap:16px;padding:18px}
+  .modal-title{font-size:20px}
+  .modal-body{padding:16px 18px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header id="header">
+  <div class="logo">
+    アニメ<br><span>AniCatalogue</span>
+  </div>
+  <div id="searchbar">
+    <input type="search" id="q" placeholder="Rechercher titre, genre, synopsis…" autocomplete="off"/>
+  </div>
+  <div id="header-stats">Chargement…</div>
+</header>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<nav id="sidebar">
+  <!-- Tri -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Trier par</div>
+    <div class="sort-row">
+      <button class="sort-chip active" data-sort="titre">A–Z</button>
+      <button class="sort-chip" data-sort="annee">Année</button>
+      <button class="sort-chip" data-sort="note">Note</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Langue -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Langue</div>
+    <div class="filter-group">
+      <button class="filter-btn active" data-lang=""><div class="dot"></div>Toutes</button>
+      <button class="filter-btn" data-lang="VOSTFR"><div class="dot"></div>VOSTFR</button>
+      <button class="filter-btn" data-lang="VF"><div class="dot"></div>VF</button>
+      <button class="filter-btn" data-lang="VASTFR"><div class="dot"></div>VASTFR</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Type -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Type</div>
+    <div class="filter-group">
+      <button class="filter-btn active" data-type=""><div class="dot"></div>Tous</button>
+      <button class="filter-btn" data-type="Anime"><div class="dot"></div>Anime</button>
+      <button class="filter-btn" data-type="Film"><div class="dot"></div>Film</button>
+      <button class="filter-btn" data-type="Scans"><div class="dot"></div>Scans</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Genre -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Genre</div>
+    <select class="sidebar-select" id="genre-select">
+      <option value="">Tous les genres</option>
+    </select>
+  </div>
+</nav>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main id="main">
+
+  <!-- Stats -->
+  <div id="hero">
+    <div class="stat-card">
+      <div class="stat-value" id="s-total">—</div>
+      <div class="stat-label">Animes</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-genres">—</div>
+      <div class="stat-label">Genres</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-vf">—</div>
+      <div class="stat-label">Avec VF</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-date">—</div>
+      <div class="stat-label">Mis à jour</div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div id="toolbar">
+    <span id="result-info">Chargement…</span>
+    <div class="view-toggle">
+      <button class="view-btn active" id="btn-grid" title="Grille">⊞</button>
+      <button class="view-btn" id="btn-list" title="Liste">☰</button>
+    </div>
+  </div>
+
+  <!-- Grille -->
+  <div id="grid">
+    <div id="state">
+      <div class="spinner"></div>
+      <p>Chargement du catalogue…</p>
+      <p style="font-size:12px;margin-top:6px;color:#444">
+        Assurez-vous que <code style="background:#1a1a2e;padding:2px 6px;border-radius:4px">animes.json</code> est dans le même dossier.
+      </p>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════════ MODAL ═══════════ -->
+<div id="overlay">
+  <div id="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════ TOAST ═══════════ -->
+<div id="toast"></div>
+
+<!-- ═══════════ SCRIPT ═══════════ -->
+<script>
+/* ───────────────────────────────────────────
+   CONFIG — modifier si besoin
+─────────────────────────────────────────── */
+const JSON_URL = 'animes.json';
+
+/* ─────────────── ÉTAT ─────────────────── */
+let ALL    = [];
+let SHOWN  = [];
+let sortBy = 'titre';
+let sortAsc = true;
+let filterLang = '';
+let filterType = '';
+let filterGenre = '';
+let viewMode = 'grid';
+
+/* ──────────────── CHARGEMENT ───────────── */
+async function init() {
+  try {
+    const res = await fetch(JSON_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    ALL = data.animes || [];
+
+    // Stats header
+    const allGenres = new Set(ALL.flatMap(a => a.genres || []));
+    const withVF    = ALL.filter(a => (a.langues||[]).includes('VF')).length;
+
+    document.getElementById('s-total').textContent  = ALL.length.toLocaleString('fr');
+    document.getElementById('s-genres').textContent = allGenres.size;
+    document.getElementById('s-vf').textContent     = withVF.toLocaleString('fr');
+    if (data.scraped_at) {
+      const d = new Date(data.scraped_at);
+      document.getElementById('s-date').textContent =
+        d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});
+    }
+    document.getElementById('header-stats').innerHTML =
+      `<strong>${ALL.length.toLocaleString('fr')}</strong> animes indexés`;
+
+    buildGenreFilter(allGenres);
+    render();
+  } catch(e) {
+    document.getElementById('state').innerHTML = `
+      <div class="empty-icon">⚠️</div>
+      <p style="color:#f43f5e;font-weight:600;margin-bottom:8px">Impossible de charger animes.json</p>
+      <p style="font-size:13px">${e.message}</p>
+      <p style="font-size:12px;margin-top:10px;color:#555">
+        Lance d'abord : <code style="background:#1a1a2e;padding:2px 8px;border-radius:4px">python scraper.py</code>
+      </p>`;
+  }
+}
+
+function buildGenreFilter(genres) {
+  const sel = document.getElementById('genre-select');
+  [...genres].sort().forEach(g => {
+    const o = document.createElement('option');
+    o.value = g; o.textContent = g;
+    sel.appendChild(o);
+  });
+}
+
+/* ─────────────── FILTRAGE ──────────────── */
+function filter() {
+  const q = document.getElementById('q').value.toLowerCase().trim();
+  SHOWN = ALL.filter(a => {
+    const mQ = !q
+      || (a.titre||'').toLowerCase().includes(q)
+      || (a.titre_alt||[]).join(' ').toLowerCase().includes(q)
+      || (a.synopsis||'').toLowerCase().includes(q)
+      || (a.genres||[]).join(' ').toLowerCase().includes(q);
+    const mL  = !filterLang  || (a.langues||[]).includes(filterLang);
+    const mT  = !filterType  || (a.types||[]).includes(filterType);
+    const mG  = !filterGenre || (a.genres||[]).includes(filterGenre);
+    return mQ && mL && mT && mG;
+  });
+
+  // Tri
+  SHOWN.sort((a, b) => {
+    let va, vb;
+    if (sortBy === 'titre') {
+      va = (a.titre||'').toLowerCase();
+      vb = (b.titre||'').toLowerCase();
+    } else if (sortBy === 'annee') {
+      va = a.annee || 0; vb = b.annee || 0;
+    } else {
+      va = a.note || 0; vb = b.note || 0;
+    }
+    const cmp = va < vb ? -1 : va > vb ? 1 : 0;
+    return sortAsc ? cmp : -cmp;
+  });
+}
+
+/* ─────────────── RENDU ─────────────────── */
+function render() {
+  filter();
+
+  const grid = document.getElementById('grid');
+  const info = document.getElementById('result-info');
+  info.innerHTML = `<strong>${SHOWN.length.toLocaleString('fr')}</strong> résultat${SHOWN.length!==1?'s':''}`;
+
+  if (!SHOWN.length) {
+    grid.innerHTML = `<div id="state"><div class="empty-icon">🔍</div><p>Aucun résultat pour cette recherche.</p></div>`;
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  SHOWN.forEach((a, i) => {
+    const card = document.createElement('div');
+    card.className = 'anime-card';
+    card.style.animationDelay = `${Math.min(i * 0.025, 0.6)}s`;
+    card.innerHTML = buildCard(a);
+    card.addEventListener('click', () => openModal(a));
+    frag.appendChild(card);
+  });
+  grid.innerHTML = '';
+  grid.appendChild(frag);
+}
+
+function buildCard(a) {
+  const poster = a.affiche
+    ? `<img src="${esc(a.affiche)}" alt="${esc(a.titre)}" loading="lazy"
+         onerror="this.parentElement.innerHTML='<div class=poster-placeholder>アニメ</div>'">`
+    : `<div class="poster-placeholder">アニメ</div>`;
+
+  const badges = [
+    (a.langues||[]).includes('VF')     ? `<span class="badge badge-vf">VF</span>` : '',
+    (a.langues||[]).includes('VOSTFR') ? `<span class="badge badge-vost">VOST</span>` : '',
+    (a.langues||[]).includes('VASTFR') ? `<span class="badge badge-vast">VA</span>` : '',
+    (a.types||[]).includes('Film')     ? `<span class="badge badge-film">Film</span>` : '',
+    (a.types||[]).includes('Scans')    ? `<span class="badge badge-scan">Scan</span>` : '',
+  ].filter(Boolean).join('');
+
+  const genres = (a.genres||[]).slice(0,2).map(g =>
+    `<span class="genre-pill">${esc(g)}</span>`).join('');
+
+  const rating = a.note != null ? `<div class="card-rating">★ ${a.note}</div>` : '';
+
+  return `
+    <div class="card-poster">
+      ${poster}
+      <div class="card-overlay"></div>
+      <div class="card-badges">${badges}</div>
+      ${rating}
+    </div>
+    <div class="card-body">
+      <div class="card-title">${esc(a.titre||a.slug)}</div>
+      <div class="card-genres">${genres}</div>
+      <div class="card-meta">
+        ${a.annee ? `<span>📅 ${a.annee}</span>` : ''}
+        ${a.nb_saisons > 1 ? `<span>📺 ${a.nb_saisons}</span>` : ''}
+      </div>
+    </div>`;
+}
+
+/* ─────────────── MODAL ─────────────────── */
+function openModal(a) {
+  const poster = a.affiche
+    ? `<img src="${esc(a.affiche)}" alt="${esc(a.titre)}"
+         onerror="this.src='';this.style.display='none'">`
+    : '';
+
+  const badges = [
+    (a.langues||[]).includes('VF')     ? `<span class="badge badge-vf">VF</span>` : '',
+    (a.langues||[]).includes('VOSTFR') ? `<span class="badge badge-vost">VOSTFR</span>` : '',
+    (a.langues||[]).includes('VASTFR') ? `<span class="badge badge-vast">VASTFR</span>` : '',
+    (a.types||[]).map(t => `<span class="badge" style="background:#2a2a3e;color:var(--muted)">${esc(t)}</span>`).join(''),
+  ].filter(Boolean).join('');
+
+  const genres = (a.genres||[]).map(g =>
+    `<span class="m-genre">${esc(g)}</span>`).join('');
+
+  const saisons = a.saisons?.length
+    ? a.saisons.map(s => {
+        const langs = (s.langues||[]).map(l =>
+          `<span class="badge badge-${l==='VF'?'vf':l==='VOSTFR'?'vost':'vast'}">${l}</span>`
+        ).join('');
+        return s.url
+          ? `<a class="saison-row" href="${esc(s.url)}" target="_blank" rel="noopener">
+               <div class="saison-dot"></div>${esc(s.nom||'Saison')}
+               <div class="saison-langs">${langs}</div>
+             </a>`
+          : `<div class="saison-row"><div class="saison-dot"></div>${esc(s.nom||'Saison')}</div>`;
+      }).join('')
+    : `<div class="saison-row"><div class="saison-dot"></div>Saison 1</div>`;
+
+  const sims = a.similaires?.length
+    ? `<div class="sims-grid">${a.similaires.map(s => `
+        <div class="sim-item" onclick="event.stopPropagation();openBySlug('${esc(s.slug)}')">
+          <img class="sim-img" src="https://raw.githubusercontent.com/Anime-Sama/IMG/img/contenu/${esc(s.slug)}.jpg"
+               onerror="this.src=''" loading="lazy">
+          <div class="sim-title">${esc(s.titre||s.slug)}</div>
+        </div>`).join('')}</div>`
+    : '';
+
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-top">
+      <div class="modal-poster">${poster}</div>
+      <div class="modal-info">
+        <div class="modal-title">${esc(a.titre||a.slug)}</div>
+        ${a.titre_alt?.length ? `<div class="modal-alt">${esc(a.titre_alt.join(' / '))}</div>` : ''}
+        <div class="modal-tags">${badges}</div>
+        <div class="modal-stats">
+          ${a.annee  ? `<div class="mstat"><div class="mstat-val">${a.annee}</div><div class="mstat-lbl">Année</div></div>` : ''}
+          ${a.note   ? `<div class="mstat"><div class="mstat-val" style="color:var(--gold)">★ ${a.note}</div><div class="mstat-lbl">Note</div></div>` : ''}
+          ${a.nb_saisons ? `<div class="mstat"><div class="mstat-val">${a.nb_saisons}</div><div class="mstat-lbl">Saison${a.nb_saisons>1?'s':''}</div></div>` : ''}
+          ${a.popularite ? `<div class="mstat"><div class="mstat-val">${a.popularite.toLocaleString('fr')}</div><div class="mstat-lbl">Vues</div></div>` : ''}
+        </div>
+        <a class="modal-link" href="${esc(a.url)}" target="_blank" rel="noopener">
+          Voir sur Anime-Sama ↗
+        </a>
+      </div>
+    </div>
+    <div class="modal-body">
+      ${a.synopsis ? `<div class="m-section"><h3>Synopsis</h3><p class="m-synopsis">${esc(a.synopsis)}</p></div>` : ''}
+      ${genres ? `<div class="m-section"><h3>Genres</h3><div class="m-genres">${genres}</div></div>` : ''}
+      <div class="m-section"><h3>Saisons disponibles</h3><div class="saisons-grid">${saisons}</div></div>
+      ${sims ? `<div class="m-section"><h3>Œuvres similaires</h3>${sims}</div>` : ''}
+    </div>`;
+
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function openBySlug(slug) {
+  const a = ALL.find(x => x.slug === slug);
+  if (a) openModal(a);
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ─────────────── TOAST ─────────────────── */
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ─────────────── UTILS ─────────────────── */
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ─────────────── ÉVÉNEMENTS ─────────────── */
+document.getElementById('q').addEventListener('input', render);
+document.getElementById('genre-select').addEventListener('change', e => {
+  filterGenre = e.target.value; render();
+});
+
+// Langue
+document.querySelectorAll('[data-lang]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-lang]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterLang = btn.dataset.lang;
+    render();
+  });
+});
+
+// Type
+document.querySelectorAll('[data-type]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-type]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterType = btn.dataset.type;
+    render();
+  });
+});
+
+// Tri
+document.querySelectorAll('[data-sort]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.sort === sortBy) {
+      sortAsc = !sortAsc;
+    } else {
+      sortBy = btn.dataset.sort;
+      sortAsc = sortBy !== 'note';
+    }
+    document.querySelectorAll('[data-sort]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    btn.textContent = {
+      titre: sortAsc ? 'A–Z' : 'Z–A',
+      annee: sortAsc ? 'Année ↑' : 'Année ↓',
+      note:  'Note ↓',
+    }[sortBy] || btn.dataset.sort;
+    render();
+  });
+});
+
+// Vue grille / liste
+document.getElementById('btn-grid').addEventListener('click', () => {
+  document.getElementById('grid').classList.remove('list-view');
+  document.getElementById('btn-grid').classList.add('active');
+  document.getElementById('btn-list').classList.remove('active');
+});
+document.getElementById('btn-list').addEventListener('click', () => {
+  document.getElementById('grid').classList.add('list-view');
+  document.getElementById('btn-list').classList.add('active');
+  document.getElementById('btn-grid').classList.remove('active');
+});
+
+// Modal
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) closeModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.ctrlKey||e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('q').focus();
+  }
+});
+
+/* ─────────────── INIT ─────────────────── */
+init();
+</script>
+</body>
+</html>
